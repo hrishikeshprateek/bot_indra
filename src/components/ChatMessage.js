@@ -23,7 +23,6 @@ export default function ChatMessage({ message }) {
     const contentStr = typeof content === 'string' ? content : String(content || '');
     return (
       <ReactMarkdown
-        children={contentStr}
         remarkPlugins={[remarkGfm]}
         components={{
           code({node, inline, className, children}) {
@@ -43,7 +42,9 @@ export default function ChatMessage({ message }) {
             return <li className="mb-1">{children}</li>;
           },
         }}
-      />
+      >
+        {contentStr}
+      </ReactMarkdown>
     );
   };
 
