@@ -1,0 +1,62 @@
+{
+  "conversations": [
+    {
+      "id": "conv1",
+      "title": "React Best Practices",
+      "timestamp": "2024-01-15T10:30:00Z",
+      "messages": [
+        {
+          "id": "msg1",
+          "role": "user",
+          "content": "What are some React best practices I should follow in 2024?",
+          "timestamp": "2024-01-15T10:30:00Z"
+        },
+        {
+          "id": "msg2",
+          "role": "assistant",
+          "content": "Here are some key React best practices for 2024:\n\n1. **Use Functional Components with Hooks**: They're more concise and easier to test than class components.\n\n2. **Implement Proper Error Boundaries**: Wrap components that might throw errors to prevent the entire app from crashing.\n\n3. **Optimize with React.memo and useMemo**: Prevent unnecessary re-renders for better performance.\n\n4. **Use TypeScript**: It provides better developer experience with type safety and IntelliSense.\n\n5. **Follow the Single Responsibility Principle**: Keep components focused on one task.\n\n6. **Use Custom Hooks**: Extract reusable logic into custom hooks for better code organization.\n\nWould you like me to elaborate on any of these practices?",
+          "timestamp": "2024-01-15T10:30:15Z"
+        }
+      ]
+    },
+    {
+      "id": "conv2",
+      "title": "Modern JavaScript Features",
+      "timestamp": "2024-01-14T14:20:00Z",
+      "messages": [
+        {
+          "id": "msg3",
+          "role": "user",
+          "content": "Can you explain some modern JavaScript features that I should be using?",
+          "timestamp": "2024-01-14T14:20:00Z"
+        },
+        {
+          "id": "msg4",
+          "role": "assistant",
+          "content": "Absolutely! Here are some modern JavaScript features you should be leveraging:\n\n## ES6+ Features:\n\n**1. Destructuring Assignment**\n```javascript\nconst { name, age } = user;\nconst [first, second] = array;\n```\n\n**2. Template Literals**\n```javascript\nconst message = `Hello, ${name}! You are ${age} years old.`;\n```\n\n**3. Arrow Functions**\n```javascript\nconst multiply = (a, b) => a * b;\n```\n\n**4. Async/Await**\n```javascript\nconst fetchData = async () => {\n  const response = await fetch('/api/data');\n  return await response.json();\n};\n```\n\n**5. Optional Chaining**\n```javascript\nconst userName = user?.profile?.name;\n```\n\nThese features make code more readable, concise, and maintainable!",
+          "timestamp": "2024-01-14T14:20:25Z"
+        }
+      ]
+    },
+    {
+      "id": "conv3",
+      "title": "API Design Principles",
+      "timestamp": "2024-01-13T09:15:00Z",
+      "messages": [
+        {
+          "id": "msg5",
+          "role": "user",
+          "content": "What are the key principles for designing a good REST API?",
+          "timestamp": "2024-01-13T09:15:00Z"
+        },
+        {
+          "id": "msg6",
+          "role": "assistant",
+          "content": "Great question! Here are the fundamental principles for designing excellent REST APIs:\n\n## Core Principles:\n\n### 1. **Use HTTP Methods Correctly**\n- GET: Retrieve data\n- POST: Create new resources\n- PUT: Update entire resource\n- PATCH: Partial updates\n- DELETE: Remove resources\n\n### 2. **Meaningful Resource URLs**\n```\nGOOD: /api/users/123/posts\nBAD:  /api/getUserPosts?userId=123\n```\n\n### 3. **Consistent Response Formats**\n```json\n{\n  \"data\": { /* actual data */ },\n  \"status\": \"success\",\n  \"message\": \"Operation completed\"\n}\n```\n\n### 4. **Proper HTTP Status Codes**\n- 200: Success\n- 201: Created\n- 400: Bad Request\n- 401: Unauthorized\n- 404: Not Found\n- 500: Server Error\n\n### 5. **Implement Pagination**\n```\n/api/posts?page=1&limit=20\n```\n\n### 6. **Version Your API**\n```\n/api/v1/users\n/api/v2/users\n```\n\nThese principles ensure your API is intuitive, maintainable, and developer-friendly!",
+          "timestamp": "2024-01-13T09:15:40Z"
+        }
+      ]
+    }
+  ],
+  "currentConversation": "conv1"
+}
