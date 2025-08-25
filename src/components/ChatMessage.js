@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import IntentProcessing from './IntentProcessing';
+import EnrollmentChart from './EnrollmentChart';
 
 export default function ChatMessage({ message }) {
   const [copied, setCopied] = useState(false);
@@ -19,13 +21,72 @@ export default function ChatMessage({ message }) {
   };
 
   const renderContent = (content) => {
+    // Handle special message types
+    if (content && typeof content === 'object') {
+      if (content.type === 'intent_processing') {
+        return (
+          <IntentProcessing
+            steps={content.steps}
+            onComplete={content.onComplete}
+          />
+        );
+      }
+
+      if (content.type === 'enrollment_response') {
+        return (
+          <div>
+            <div className="mb-4">
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  code({node, inline, className, children, ...props}) {
+                    return !inline ? (
+                      <pre className="bg-gray-900 text-white rounded-lg p-4 overflow-x-auto my-4"><code>{children}</code></pre>
+                    ) : (
+                      <code className="bg-gray-200 dark:bg-gray-700 rounded px-1 py-0.5 text-sm">{children}</code>
+                    );
+                  },
+                  ul({children, ...props}) {
+                    return <ul className="list-disc pl-6 mb-4" {...props}>{children}</ul>;
+                  },
+                  ol({children, ...props}) {
+                    return <ol className="list-decimal pl-6 mb-4" {...props}>{children}</ol>;
+                  },
+                  li({children, ...props}) {
+                    return <li className="mb-1" {...props}>{children}</li>;
+                  },
+                  h2({children, ...props}) {
+                    return <h2 className="text-xl font-bold mb-3 text-gray-900 dark:text-gray-100" {...props}>{children}</h2>;
+                  },
+                  h3({children, ...props}) {
+                    return <h3 className="text-lg font-semibold mb-2 text-gray-800 dark:text-gray-200" {...props}>{children}</h3>;
+                  },
+                  p({children, ...props}) {
+                    return <p className="mb-3 text-gray-700 dark:text-gray-300" {...props}>{children}</p>;
+                  },
+                  strong({children, ...props}) {
+                    return <strong className="font-semibold text-gray-900 dark:text-gray-100" {...props}>{children}</strong>;
+                  },
+                }}
+              >
+                {content.text}
+              </ReactMarkdown>
+            </div>
+            {content.chartData && (
+              <EnrollmentChart data={content.chartData} chartType={content.chartType} />
+            )}
+          </div>
+        );
+      }
+    }
+
     // Ensure content is a string
     const contentStr = typeof content === 'string' ? content : String(content || '');
     return (
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          code({node, inline, className, children}) {
+          code({node, inline, className, children, ...props}) {
             return !inline ? (
               <pre className="bg-gray-900 text-white rounded-lg p-4 overflow-x-auto my-4"><code>{children}</code></pre>
             ) : (
@@ -33,13 +94,13 @@ export default function ChatMessage({ message }) {
             );
           },
           ul({children, ...props}) {
-            return <ul className="list-disc pl-6 mb-4">{children}</ul>;
+            return <ul className="list-disc pl-6 mb-4" {...props}>{children}</ul>;
           },
           ol({children, ...props}) {
-            return <ol className="list-decimal pl-6 mb-4">{children}</ol>;
+            return <ol className="list-decimal pl-6 mb-4" {...props}>{children}</ol>;
           },
           li({children, ...props}) {
-            return <li className="mb-1">{children}</li>;
+            return <li className="mb-1" {...props}>{children}</li>;
           },
         }}
       >
