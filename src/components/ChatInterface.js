@@ -46,6 +46,23 @@ export default function ChatInterface() {
   const detectQueryType = (messageText) => {
     const text = messageText.toLowerCase();
 
+    // AC Power Consumption
+    if ((text.includes('ac') || text.includes('air conditioning') || text.includes('airconditioner')) &&
+        (text.includes('power') || text.includes('consumption') || text.includes('electricity') || text.includes('energy'))) {
+      return 'ac_power_consumption';
+    }
+
+    // Lights Status
+    if (text.includes('light') && (text.includes('on') || text.includes('off') || text.includes('how many') || text.includes('status'))) {
+      return 'lights_status';
+    }
+
+    // Monthly Bill
+    if ((text.includes('monthly') || text.includes('electricity') || text.includes('electric')) &&
+        (text.includes('bill') || text.includes('cost') || text.includes('expense'))) {
+      return 'monthly_bill';
+    }
+
     // Student Enrollment
     if ((text.includes('enrollment') || text.includes('enrolled') || text.includes('students')) &&
         (text.includes('bca') || text.includes('bba') || text.includes('b.com') || text.includes('bcom'))) {
@@ -194,6 +211,93 @@ export default function ChatInterface() {
     const currentYear = new Date().getFullYear();
 
     switch (queryType) {
+      case 'ac_power_consumption':
+        const acUnits = [
+          { location: 'Library', power: 2.5, hours: 12, status: 'Running' },
+          { location: 'Computer Lab', power: 3.2, hours: 10, status: 'Running' },
+          { location: 'Auditorium', power: 5.0, hours: 8, status: 'Running' },
+          { location: 'Admin Block', power: 2.8, hours: 9, status: 'Running' },
+          { location: 'Faculty Lounge', power: 1.5, hours: 8, status: 'Running' },
+          { location: 'Cafeteria', power: 2.2, hours: 11, status: 'Running' }
+        ];
+
+        const totalPowerConsumption = acUnits.reduce((sum, unit) => sum + (unit.power * unit.hours), 0);
+        const totalUnitsRunning = acUnits.filter(unit => unit.status === 'Running').length;
+        const avgConsumption = (totalPowerConsumption / acUnits.length).toFixed(1);
+
+        return {
+          text: `## ❄️ AC Power Consumption Analysis - Campus Wide\n\n**Total Daily Consumption:** ${totalPowerConsumption.toFixed(1)} kWh across ${totalUnitsRunning} active units\n\n### 📊 Detailed Consumption Table:\n\n| Location | Power Rating | Daily Hours | Daily Consumption | Status |\n|----------|-------------|-------------|------------------|--------|\n${acUnits.map(unit => 
+            `| ${unit.location} | ${unit.power} kW | ${unit.hours} hrs | ${(unit.power * unit.hours).toFixed(1)} kWh | ${unit.status} ✅ |`
+          ).join('\n')}\n\n### 📈 Summary Statistics:\n\n| Metric | Value |\n|--------|-------|\n| **Total Units** | ${acUnits.length} AC units |\n| **Average Unit Consumption** | ${avgConsumption} kWh per day |\n| **Peak Usage Location** | ${acUnits.reduce((max, unit) => (unit.power * unit.hours) > (max.power * max.hours) ? unit : max).location} |\n| **Most Efficient** | ${acUnits.reduce((min, unit) => (unit.power * unit.hours) < (min.power * min.hours) ? unit : min).location} |\n| **Total Daily Cost** | ₹${(totalPowerConsumption * 11.89).toFixed(0)} (@ ₹11.89/unit) |\n\n### 🌡️ Energy Efficiency Insights:\n• **Smart Controls:** Automated temperature management\n• **Energy Star Rating:** 4-5 star rated units installed\n• **Maintenance Schedule:** Regular cleaning and servicing\n• **Cost Optimization:** Timer-based operations during peak hours\n\n### 💡 Sustainability Measures:\n• Solar panels offset 30% of AC consumption\n• Energy-efficient inverter technology\n• Motion sensor integration in labs\n• Regular energy audits conducted`,
+          chartData: acUnits.map((unit, index) => ({
+            program: unit.location,
+            value: parseFloat((unit.power * unit.hours).toFixed(1)),
+            color: ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EF4444', '#06B6D4'][index],
+            description: `${unit.power}kW × ${unit.hours}hrs`
+          })),
+          chartType: 'bar'
+        };
+
+      case 'lights_status':
+        const lightData = [
+          { area: 'Main Building', total: 450, on: 380, off: 70, type: 'LED' },
+          { area: 'Library', total: 120, on: 95, off: 25, type: 'LED' },
+          { area: 'Computer Labs', total: 200, on: 180, off: 20, type: 'LED' },
+          { area: 'Hostels', total: 800, on: 650, off: 150, type: 'LED' },
+          { area: 'Sports Complex', total: 80, on: 45, off: 35, type: 'LED' },
+          { area: 'Parking Areas', total: 60, on: 60, off: 0, type: 'Solar LED' }
+        ];
+
+        const totalLights = lightData.reduce((sum, area) => sum + area.total, 0);
+        const totalOn = lightData.reduce((sum, area) => sum + area.on, 0);
+        const totalOff = lightData.reduce((sum, area) => sum + area.off, 0);
+        const utilizationRate = ((totalOn / totalLights) * 100).toFixed(1);
+
+        return {
+          text: `## 💡 Campus Lighting Status - Real-time Overview\n\n**Current Status:** ${totalOn} lights ON out of ${totalLights} total lights (${utilizationRate}% utilization)\n\n### 🏢 Area-wise Lighting Distribution:\n\n| Area | Total Lights | Currently ON | Currently OFF | Utilization | Technology |\n|------|-------------|-------------|---------------|-------------|------------|\n${lightData.map(area => 
+            `| ${area.area} | ${area.total} | ${area.on} | ${area.off} | ${((area.on/area.total)*100).toFixed(1)}% | ${area.type} |`
+          ).join('\n')}\n\n### 📊 Campus Summary:\n\n| Metric | Value |\n|--------|-------|\n| **Total Lights** | ${totalLights} units |\n| **Active Lights** | ${totalOn} units |\n| **Inactive Lights** | ${totalOff} units |\n| **Overall Utilization** | ${utilizationRate}% |\n| **Current Power Usage** | ${(totalOn * 0.012).toFixed(1)} kWh |\n| **Daily Energy Cost** | ₹${((totalOn * 0.012) * 24 * 11.89).toFixed(0)} |\n\n### ⚡ Energy Efficiency:\n• **LED Conversion:** 95% campus converted to LED\n• **Solar Integration:** Parking areas use solar-powered LEDs\n• **Smart Controls:** Motion sensors in 60% of areas\n• **Energy Savings:** 70% reduction compared to traditional lighting\n\n### 🌙 Intelligent Features:\n• **Auto-dimming:** Based on natural light levels\n• **Motion Detection:** Corridors and washrooms\n• **Schedule-based:** Automated on/off during specific hours\n• **Emergency Backup:** 100% coverage with battery backup\n\n### 🎯 Sustainability Impact:\n• **Annual Savings:** ₹2,85,000 compared to conventional lighting\n• **Carbon Footprint:** 2.8 tons CO₂ saved annually\n• **Lifespan:** Average 50,000 hours per LED unit`,
+          chartData: [
+            { program: 'Lights ON', value: totalOn, color: '#10B981', description: 'Currently active lights' },
+            { program: 'Lights OFF', value: totalOff, color: '#6B7280', description: 'Currently inactive lights' }
+          ],
+          chartType: 'donut'
+        };
+
+      case 'monthly_bill':
+        const currentMonth = new Date().toLocaleString('default', { month: 'long' });
+        const billData = {
+          totalAmount: 45780,
+          previousMonth: 42350,
+          breakdown: {
+            lighting: 8900,
+            ac_cooling: 18450,
+            computers_labs: 7200,
+            equipment: 4680,
+            hostels: 6550
+          },
+          units: 3852,
+          rate: 11.89
+        };
+
+        const savings = billData.previousMonth - billData.totalAmount;
+        const percentageChange = ((billData.totalAmount - billData.previousMonth) / billData.previousMonth * 100).toFixed(1);
+
+        return {
+          text: `## 💰 Monthly Electricity Bill - ${currentMonth} ${currentYear}\n\n**Total Amount:** ₹${billData.totalAmount.toLocaleString()} for ${billData.units.toLocaleString()} units consumed\n\n### 📊 Detailed Bill Breakdown:\n\n| Category | Amount | Percentage | Units | Rate/Unit |\n|----------|--------|------------|-------|----------|\n${Object.entries(billData.breakdown).map(([category, amount]) => {
+            const percentage = ((amount/billData.totalAmount)*100).toFixed(1);
+            const units = Math.round(amount / billData.rate);
+            return `| ${category.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())} | ₹${amount.toLocaleString()} | ${percentage}% | ${units} | ₹${billData.rate} |`;
+          }).join('\n')}\n| **TOTAL** | **₹${billData.totalAmount.toLocaleString()}** | **100%** | **${billData.units.toLocaleString()}** | **₹${billData.rate}** |\n\n### 📈 Monthly Comparison:\n\n| Period | Amount | Units | Difference | Trend |\n|--------|--------|-------|------------|-------|\n| This Month | ₹${billData.totalAmount.toLocaleString()} | ${billData.units.toLocaleString()} | ${savings < 0 ? '+' : ''}₹${Math.abs(savings).toLocaleString()} | ${parseFloat(percentageChange) > 0 ? '📈 +' : '📉 '}${percentageChange}% |\n| Last Month | ₹${billData.previousMonth.toLocaleString()} | ${Math.round(billData.previousMonth/billData.rate).toLocaleString()} | - | - |\n\n### 💡 Cost Analysis:\n\n| Metric | Value |\n|--------|-------|\n| **Average Rate** | ₹${billData.rate}/unit |\n| **Daily Average** | ${Math.round(billData.units/30)} units |\n| **Daily Cost** | ₹${Math.round(billData.totalAmount/30).toLocaleString()} |\n| **Peak Hour Consumption** | 35% of total usage |\n| **Off-Peak Savings** | 15% cost reduction |\n\n### 🌱 Energy Efficiency Initiatives:\n• **Solar Power:** 25% of consumption offset by solar panels\n• **LED Conversion:** Completed 95% campus-wide\n• **Smart AC Controls:** Reduced cooling costs by 20%\n• **Energy Audits:** Monthly monitoring and optimization\n\n### 🎯 Cost Optimization Measures:\n• **Peak Hour Management:** Load shifting strategies\n• **Equipment Efficiency:** Regular maintenance programs\n• **Student Awareness:** Energy conservation campaigns\n• **Target Reduction:** 15% cost reduction planned for next quarter`,
+          chartData: Object.entries(billData.breakdown).map(([category, amount], index) => ({
+            program: category.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()),
+            value: amount,
+            color: ['#3B82F6', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6'][index],
+            description: `₹${amount.toLocaleString()}`
+          })),
+          chartType: 'pie'
+        };
+
       case 'enrollment':
         return generateEnrollmentResponse(chartType);
 
@@ -367,12 +471,38 @@ export default function ChatInterface() {
       const response = generateResponse(queryType, entities, chartType);
 
       // Generate processing steps based on query type
-      const processingSteps = [
-        'Intent Detection',
-        'Entity Extraction',
-        `${entities.program || 'Program'} → ${entities.year || new Date().getFullYear()} (context)`,
-        'Query Generation'
-      ];
+      const processingSteps = (() => {
+        switch (queryType) {
+          case 'ac_power_consumption':
+            return [
+              'Intent Detection',
+              'Entity Extraction',
+              'Power Systems → Campus Wide (context)',
+              'Query Generation'
+            ];
+          case 'lights_status':
+            return [
+              'Intent Detection',
+              'Entity Extraction',
+              'Lighting Systems → Real-time Status (context)',
+              'Query Generation'
+            ];
+          case 'monthly_bill':
+            return [
+              'Intent Detection',
+              'Entity Extraction',
+              `Billing → ${new Date().toLocaleString('default', { month: 'long' })} ${new Date().getFullYear()} (context)`,
+              'Query Generation'
+            ];
+          default:
+            return [
+              'Intent Detection',
+              'Entity Extraction',
+              `${entities.program || 'Program'} → ${entities.year || new Date().getFullYear()} (context)`,
+              'Query Generation'
+            ];
+        }
+      })();
 
       // Add intent processing message
       const processingMessage = {

@@ -154,7 +154,7 @@ export default function ChatArea({
                         {conversation.messages.map((message, index) => (
                             <div key={message.id} className="animate-fade-in"
                                  style={{animationDelay: `${index * 50}ms`}}>
-                                <ChatMessage message={message}/>
+                                <ChatMessage message={message} theme={theme} />
                             </div>
                         ))}
 

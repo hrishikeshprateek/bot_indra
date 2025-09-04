@@ -6,7 +6,7 @@ import remarkGfm from 'remark-gfm';
 import IntentProcessing from './IntentProcessing';
 import EnrollmentChart from './EnrollmentChart';
 
-export default function ChatMessage({ message }) {
+export default function ChatMessage({ message, theme = 'dark' }) {
   const [copied, setCopied] = useState(false);
   const isUser = message.role === 'user';
 
@@ -67,13 +67,37 @@ export default function ChatMessage({ message }) {
                   strong({children, ...props}) {
                     return <strong className="font-semibold text-gray-900 dark:text-gray-100" {...props}>{children}</strong>;
                   },
+                  table({children, ...props}) {
+                    return (
+                      <div className="overflow-x-auto my-4">
+                        <table className="min-w-full border border-gray-300 dark:border-gray-600 rounded-lg" {...props}>
+                          {children}
+                        </table>
+                      </div>
+                    );
+                  },
+                  thead({children, ...props}) {
+                    return <thead className="bg-gray-100 dark:bg-gray-700" {...props}>{children}</thead>;
+                  },
+                  tbody({children, ...props}) {
+                    return <tbody className="bg-white dark:bg-gray-800" {...props}>{children}</tbody>;
+                  },
+                  tr({children, ...props}) {
+                    return <tr className="border-b border-gray-200 dark:border-gray-600" {...props}>{children}</tr>;
+                  },
+                  th({children, ...props}) {
+                    return <th className="px-4 py-3 text-left font-semibold text-gray-900 dark:text-gray-100 border-r border-gray-300 dark:border-gray-600 last:border-r-0" {...props}>{children}</th>;
+                  },
+                  td({children, ...props}) {
+                    return <td className="px-4 py-3 text-gray-700 dark:text-gray-300 border-r border-gray-200 dark:border-gray-600 last:border-r-0" {...props}>{children}</td>;
+                  },
                 }}
               >
                 {content.text}
               </ReactMarkdown>
             </div>
             {content.chartData && (
-              <EnrollmentChart data={content.chartData} chartType={content.chartType} />
+              <EnrollmentChart data={content.chartData} chartType={content.chartType} theme={theme} />
             )}
           </div>
         );
